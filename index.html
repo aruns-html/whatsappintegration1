@@ -1,0 +1,294 @@
+```html id="finalbot001"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium WhatsApp AI Bot</title>
+
+<style>
+:root {
+    --bg: #ece5dd;
+    --chat: #fff;
+    --header: #075e54;
+    --user: #dcf8c6;
+    --bot: #f1f0f0;
+}
+
+body.dark {
+    --bg: #0f0f0f;
+    --chat: #1e1e1e;
+    --header: #1f1f1f;
+    --user: #056162;
+    --bot: #2a2a2a;
+    color: #fff;
+}
+
+body {
+    margin: 0;
+    font-family: Arial;
+    background: var(--bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Container */
+.chat-container {
+    width: 380px;
+    height: 600px;
+    background: var(--chat);
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Header */
+.header {
+    background: var(--header);
+    color: white;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+}
+
+/* Chat */
+.chat-box {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+}
+
+/* Messages */
+.message {
+    padding: 10px;
+    margin: 6px;
+    border-radius: 12px;
+    max-width: 75%;
+    font-size: 14px;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(10px);}
+    to {opacity: 1;}
+}
+
+.user { background: var(--user); margin-left: auto; }
+.bot { background: var(--bot); margin-right: auto; }
+
+.time {
+    font-size: 10px;
+    opacity: 0.6;
+    text-align: right;
+}
+
+/* Input */
+.input-area {
+    display: flex;
+    border-top: 1px solid #ccc;
+}
+
+input {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    outline: none;
+}
+
+button {
+    border: none;
+    padding: 10px;
+    cursor: pointer;
+}
+
+/* Buttons */
+.send { background: #25d366; color: white; }
+.voice { background: #34b7f1; color: white; }
+.clear { background: red; color: white; }
+.toggle { background: black; color: white; }
+
+/* Typing dots */
+.typing {
+    margin: 5px;
+}
+
+.dots span {
+    animation: blink 1s infinite;
+}
+
+.dots span:nth-child(2){ animation-delay: 0.2s; }
+.dots span:nth-child(3){ animation-delay: 0.4s; }
+
+@keyframes blink {
+    0%,100%{opacity:0;}
+    50%{opacity:1;}
+}
+
+/* Quick replies */
+.quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 5px;
+}
+
+.quick button {
+    background: #ddd;
+    border-radius: 20px;
+    padding: 5px 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-container">
+
+    <div class="header">
+        <span>AI WhatsApp Bot</span>
+        <div>
+            <button class="toggle" onclick="toggleMode()">🌙</button>
+            <button class="clear" onclick="clearChat()">🗑</button>
+        </div>
+    </div>
+
+    <div class="chat-box" id="chatBox"></div>
+
+    <div class="typing" id="typing"></div>
+
+    <div class="quick">
+        <button onclick="quickMsg('Hi')">Hi</button>
+        <button onclick="quickMsg('Price')">Price</button>
+        <button onclick="quickMsg('Location')">Location</button>
+        <button onclick="quickMsg('Help')">Help</button>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="input" placeholder="Type message...">
+        <button class="voice" onclick="startVoice()">🎤</button>
+        <button class="send" onclick="send()">Send</button>
+    </div>
+
+</div>
+
+<script>
+// Load chat
+window.onload = () => {
+    let data = localStorage.getItem("chat");
+    if (data) document.getElementById("chatBox").innerHTML = data;
+};
+
+// Time
+function time() {
+    let d = new Date();
+    return d.getHours()+":"+String(d.getMinutes()).padStart(2,'0');
+}
+
+// Add message
+function add(text, cls) {
+    let box = document.getElementById("chatBox");
+    let div = document.createElement("div");
+    div.className = "message " + cls;
+    div.innerHTML = text + "<div class='time'>" + time() + "</div>";
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+}
+
+// Send
+function send() {
+    let input = document.getElementById("input");
+    let msg = input.value.trim();
+    if (!msg) return;
+
+    add(msg, "user");
+    input.value = "";
+
+    typing(true);
+
+    setTimeout(() => {
+        typing(false);
+        add(reply(msg.toLowerCase()), "bot");
+        save();
+    }, 1200);
+}
+
+// Bot logic (AI-like)
+function reply(msg) {
+    if (msg.includes("hi") || msg.includes("hello"))
+        return "Hello 👋 / வணக்கம் 🙏";
+
+    if (msg.includes("price"))
+        return "Starts from ₹999 💰 / ₹999 முதல்";
+
+    if (msg.includes("location"))
+        return "Tamil Nadu 📍 / தமிழ்நாடு";
+
+    if (msg.includes("time"))
+        return "Current time: " + time();
+
+    if (msg.includes("help"))
+        return "Try: Hi, Price, Location, Time";
+
+    if (msg.includes("thank"))
+        return "You're welcome 😊 / நன்றி";
+
+    if (msg.includes("bye"))
+        return "Goodbye 👋 / வணக்கம்";
+
+    return "I’m learning 🤖 / நான் கற்றுக்கொண்டு இருக்கிறேன்";
+}
+
+// Typing animation
+function typing(show) {
+    document.getElementById("typing").innerHTML =
+        show ? "<div class='dots'><span>.</span><span>.</span><span>.</span></div>" : "";
+}
+
+// Save chat
+function save() {
+    localStorage.setItem("chat",
+        document.getElementById("chatBox").innerHTML);
+}
+
+// Clear
+function clearChat() {
+    document.getElementById("chatBox").innerHTML = "";
+    localStorage.removeItem("chat");
+}
+
+// Toggle theme
+function toggleMode() {
+    document.body.classList.toggle("dark");
+}
+
+// Quick message
+function quickMsg(text) {
+    document.getElementById("input").value = text;
+    send();
+}
+
+// Voice input
+function startVoice() {
+    let rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    rec.lang = "en-IN";
+    rec.start();
+
+    rec.onresult = e => {
+        document.getElementById("input").value = e.results[0][0].transcript;
+        send();
+    };
+}
+
+// Enter key
+document.getElementById("input")
+.addEventListener("keypress", e => {
+    if (e.key === "Enter") send();
+});
+</script>
+
+</body>
+</html>
+```
